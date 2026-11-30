@@ -34,7 +34,7 @@ FIG = dict(zip('0123456789', ['zero', 'one', 'two', 'three', 'four', 'five', 'si
 NAME = {c: c for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'}; NAME.update(FIG)
 LIKE = {'dollar': 'S'}                           # glyphs not in the base fonts: whose side bearings they start from
 FAMILY = 'Highway 61 Revisited%s %s' % (variant.FAMILY[variant.NAME], 'E(M)' if S == 'EM' else S)
-VERSION = '1.020'          # bump for every release: Font Book compares it to decide whether a font is a new version
+VERSION = '1.021'          # bump for every release: Font Book compares it to decide whether a font is a new version
 PS = 'Highway61Revisited%s-%s' % (variant.PS[variant.NAME], S)
 
 geoms = vgeom.series('E' if S == 'EM' else S)

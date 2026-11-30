@@ -212,15 +212,20 @@ out the same weight as stems and bars.
   least-squares proportion of the loop height over the four sizes. (The 1983 table is the 15-inch column in
   millimetres, but labelled for a 375 mm loop height rather than 381 mm, so its spaces are 1.6% too wide.) It is
   for E(M), whose lower case follows it as it stands. The other series get it
-  scaled by their lower-case stroke over E(M)'s and then tightened (`spacing.LC_TIGHT`, 0.58–0.83) so
+  scaled by their lower-case stroke over E(M)'s and then tightened (`spacing.LC_TIGHT`, 0.68–0.83) so
   that each lower-case alphabet (the sum of the a–z advances) is as wide as the FHWA 2000 font's, as the
   lower-case widths are. The tightening counts each letter's open sides as part of the space: a side's *allowance*
   is half its mean depth, over the x-height band, from its extreme edge in to the ink (each depth at most 130 units;
   v about 43 units a side, o 20, n and l 0). The table space plus the two allowances is what is scaled, and the
   series' own allowances are then taken off again (`spacing.ALLOW_W`, `allowances`). Tightening the table spaces
   alone had left the open letters (v w x y z, and the rounds) loose and straight-sided pairs tight, since the open
-  area beside a diagonal does not shrink with the spaces; E(M), not tightened, keeps the table exactly; set in text, a line of lower case runs the same length as in the official font, so these
-  can stand in for it. Series A, with no FHWA font, takes Series B's factor. The spaces before a j are the
+  area beside a diagonal does not shrink with the spaces; E(M), not tightened, keeps the table exactly. The
+  allowances cannot see where two letters' openings fall (the r's lies under its arm, the v's beside its foot, but
+  both reach their edges at the x-height), so there is also a floor: no lower-case pair may come closer, ink to ink,
+  than the 1966 table brings any pair in E(M) (r–t), 0.33 of the n–n distance, as a fraction of the series' own n–n
+  distance (`spacing.CLEAR_FLOOR`). Series A, which has no FHWA font, keeps the a–z length it had with Series B's
+  factor (`lcwidth.A_TOTAL`); set in text, a line of lower case runs the same length as in the official font, so these
+  can stand in for it. The spaces before a j are the
   exception: the table measures them to the end of the j's tail, which does not shrink with the spaces, so for the
   j the scaled quantity is E(M)'s gap to the j's stem instead (descenders keep at least the scaled space).
 

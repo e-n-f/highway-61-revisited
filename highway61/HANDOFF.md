@@ -811,6 +811,22 @@ timestamp and version).  VERSION 1.019.
 - lcverify.py needed scikit-image (not in the README's requirements; added).  verify-EM-lc.png now shows the E(M)
   dot above the 1966 drawing's.  VERSION 1.020.
 
+### Clearance floor for the lower-case spacing (2026-11-30)
+- User: in the 1.020 specimen r and s were very tight, touching in Series A.  Ink-to-ink distances, as fractions of
+  n-n: A r-t, r-v, r-y, r-z 0.00 (1.018: 0.33-0.51), E r-t 0.07.  The allowances average each side's openness and
+  do not see that the r's opening (under its arm) and the v's (beside its foot) are at different heights; at the
+  x-height both reach their edges.
+- `spacing.CLEAR_FLOOR`: no lower-case-table pair (any preceding row, lower-case following class) closer, ink to ink
+  (shapely distance between the outlines, exact; a first version sampled horizontal profiles every 4 units and
+  disagreed with spacingcheck by up to 5 units at the x's tips), than clear_em() times the series' n-n distance.
+  clear_em() = 0.327: the 1966 table's least distance in E(M) (r-t), over its n-n.  Each (preceding char, class)
+  space is raised to the least at which every member of the class clears it (bisection, `_space_for`).
+- Series A had taken Series B's LC_TIGHT; with the allowances that left its a-z 2% shorter than in 1.018 and many of
+  its pairs at the floor (c-a 0.32 of n-n, was 0.69).  It now has its own factor, solved (lcspace.py A) to keep the
+  a-z length it had with B's factor before the allowances, `lcwidth.A_TOTAL` 6831/690.
+- LC_TIGHT A 0.754, B 0.713, C 0.684, D 0.769, E 0.707, F 0.826.  Least distances now 0.32-0.35 of n-n in every
+  series (r-s 0.47-0.54, was 0.48-0.60 in 1.018).  spacingcheck max |.| <= 1.0.  VERSION 1.021.
+
 ### Next steps
 0. Lower case: harmonise shared dimensions (stem, overshoot, bowl family a/b/d/g/p/q), improve t, f, s; the user
    reviewed the first full set; their notches/joins list (a f h n r s t u) is fixed (2026-10-16).
