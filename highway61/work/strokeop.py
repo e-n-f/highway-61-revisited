@@ -629,7 +629,7 @@ def deepen_notches(c,X,low,high):
                         else: out.append(sg_)
                     return deepen_notches(out,X,low,high)
     return c
-DOT_GAP=None    # the i's and j's dots' gap above the x-height (units), when set (lccondense.DOT_GAP); None: top kept
+DOT_GAP=None    # the i's and j's dots' gap above the x-height (units), when set (lcE.DOT_GAP, via lccondense); None: top kept
 def condense2(contours,f,gx,ey,X,mitre=None,dot_scale=None,proportional=None,plain=(),V=None):
     """narrow by f with no thin core: scale x by f, offset horizontally by gx (vertical strokes back to weight),
     stretch y so that, after the vertical offset by -ey (horizontal strokes to weight), the baseline and x-height are

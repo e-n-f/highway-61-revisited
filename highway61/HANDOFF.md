@@ -789,12 +789,27 @@ timestamp and version).  VERSION 1.019.
   would have widened every other letter to make up the s); the spacing takes up what the letters lose.  FHWA's own
   fonts show the same pattern (B 1.347, E 1.399 against C-F 1.29-1.32); our lower-case strokes equal FHWA's lower-case
   to capital ratio.  Series E (1.444, from its tight spacing) is not lightened: the same rule would make its stroke
-  about 8% lighter, giving up its E(M)-derived weight.  Offered to the user as an option.
+  about 8% lighter, giving up its E(M)-derived weight.  Offered to the user as an option (taken: below).
 - `strokeop.deepen_notches`: a notch already exactly the wanted depth could measure a hair short and be redone
   without end (RecursionError at B's lighter stroke); compared with a 1e-6 tolerance.
 - Not re-solved: the Matched version's factors (matched.json), and the per-series tunings made at the old A and B
   strokes (S_HBAR, F_HOOK, NOTCH, PLAIN_R, CUT_BACK).  strokecheck: no INVALID; the same "short" segment notes as
   before.
+
+### Series E lighter, dots at FHWA ModE's gap (2026-11-30)
+- User: lighten Series E the same way; the dots still look low, use the larger FHWA E(M) dot gap (judged
+  uncontroversial, though it moves E(M)'s dot off the 1966 sheet).
+- `lccolor.py E`: LC_LIGHT E 0.900 (stroke 106.73), colour ratio 1.444 -> 1.322.  E's s had gone to 28.8 degrees and
+  0.84 of its spine weight: S_SPINE E -8.9 -> -30.5, S_THIN E 0.4 (31.5 degrees, 0.90 of before's thickness).
+  LC_TIGHT E 0.584 -> 0.713 (lcspace.py; 18.322 against FHWA's 18.319 cap heights).
+- `lcE.DOT_GAP` 62.9: FHWA Series E Modified 2000's i, dot bottom over stem top at equal cap height (its j 58.1; the
+  other FHWA series B 111, C 97, D 85, E 75, F 68).  Applied in lcE.dims() to the i's and j's dot centres (so E(M)
+  too) and kept by condense2 for the other series (strokeop.DOT_GAP via lccondense.dot_gap).  Dot tops: A 646 B 668
+  C 685 D 697 E 696 F 720 E(M) 726 (FHWA ModE 702 at its cap height; our x-height is higher, 517.5 against 503.6).
+- `punct.py`: the exclamation point's stem now runs to the cap line, as FHWA's do at every width (its dot gap is the
+  i's).  As the i turned over it would have stood 726 high in E(M), above the capitals.
+- lcverify.py needed scikit-image (not in the README's requirements; added).  verify-EM-lc.png now shows the E(M)
+  dot above the 1966 drawing's.  VERSION 1.020.
 
 ### Next steps
 0. Lower case: harmonise shared dimensions (stem, overshoot, bowl family a/b/d/g/p/q), improve t, f, s; the user

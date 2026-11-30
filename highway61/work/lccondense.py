@@ -19,9 +19,10 @@ D_EM=(690/5-A['E'])/2                  # E(M) <-> E stroke offset
 T_CORE=45.0                            # offset to the thin core (leaves about 45 units of every stroke)
 LC_CAPS=True                           # the lower-case stroke is the capitals' (False: E(M)'s lower case's relation
                                        # to its capitals, 134.8 to 138, kept: 3.2 units lighter in every series)
-LC_LIGHT={'A':0.944,'B':0.944}   # the lower-case stroke this fraction of the capitals': A and B's lower cases came out
-                    # darker against their capitals than C, D and F's and read heavy (user, from a review); lighter until
-                    # as dark against them as those (lccolor.py: B; A takes B's)
+LC_LIGHT={'A':0.944,'B':0.944,'E':0.900}   # the lower-case stroke this fraction of the capitals': A, B and E's lower
+                    # cases came out darker against their capitals than C, D and F's and read heavy (user, from a
+                    # review); lighter until as dark against them as those (lccolor.py: B, E; A takes B's).  E's had
+                    # been E(M)'s lightened as the E(M) capitals were darkened (user: lighten it the same way)
 def stroke(S):
     if S=='EM': return V_EM                 # E(M)'s lower case as drawn (only the Matched version widens it)
     return (A[S] if LC_CAPS else V_EM-2*D_EM+(A[S]-A['E']))*LC_LIGHT.get(S,1.0)
@@ -71,13 +72,13 @@ def _tidy(geom):
         return ps[0] if len(ps)==1 else MultiPolygon(ps)
     g=geom.buffer(-TIDY,**k).buffer(TIDY,**k)
     return keep(g)
-S_SPINE={'A':-36.1,'B':-44.5,'C':-50.4,'D':-20.3,'E':-8.9,'F':-4.5}
+S_SPINE={'A':-36.1,'B':-44.5,'C':-50.4,'D':-20.3,'E':-30.5,'F':-4.5}
                                 # the s spine's tangent points moved towards the lobes' extremes (units).  Its
                                 # thickness across the middle as before the horizontals were made exact (EXACT_H;
                                 # the s's stronger vertical erosion thinned the slanted spine), as a fraction of the
                                 # stroke: A 0.95 B 0.90 C-F 0.85-0.86 (A 61.4 B 77.7 C 82.4 D 91.9 E 101.1 F 111.1
                                 # units with the capitals' stroke, LC_CAPS)
-S_THIN={'A':8.5,'B':9.7,'C':6.3,'D':0.5}   # the s spine's edge arcs shortened by this much (units), to keep its thickness when
+S_THIN={'A':8.5,'B':9.7,'C':6.3,'D':0.5,'E':0.4}   # the s spine's edge arcs shortened by this much (units), to keep its thickness when
                     # S_SPINE steepens it: A and B 5 degrees steeper than before (user; A 39 -> 44, B 34 -> 39 degrees)
                     # at the same thickness (A 65.7, B 81.6 units).  Re-solved with S_NARROW, below (before it: S_SPINE
                     # A -31.7 B -34.3 C -14.9 D -12.3, S_THIN A 4.3 B 3.8)
@@ -90,7 +91,9 @@ S_NARROW={'A':0.924,'B':0.926,'C':0.966,'D':0.968}
                     # B 41 -> 48, C 30 -> 37, D 30.3 -> 31.5 degrees (the whole way, A 57 and B 56, made a zigzag of
                     # the spine).  S_SPINE (tangent points), S_THIN (edge arcs) and S_NARROW were solved together for
                     # those angles and widths at the spine thickness of before (A and B times their lighter stroke,
-                    # LC_LIGHT), measured across the middle.  E and F unchanged
+                    # LC_LIGHT), measured across the middle.  E keeps its width, and its spine angle (31.5 degrees) and
+                    # thickness in proportion at its lighter stroke (it had gone to 28.8 degrees, 0.84 of its weight:
+                    # S_SPINE E -8.9 -> -30.5, S_THIN 0.4).  F unchanged
 S_HBAR={'A':12.9,'B':13.4,'C':8.0,'D':4.1}   # the s's counters (UM, LM) this much shorter (units): its top and bottom strokes, drawn lighter
                     # than its sides in E(M) and stretched, came out light in the narrow series
 def _s_direct(f,gx,ey,k,S=None):
@@ -117,16 +120,10 @@ def _s_direct(f,gx,ey,k,S=None):
         q[pre+'x'],q[pre+'y']=mm; q[pre+'ref']=tuple(mm-n*30.0)      # a point on the ink side of the cut
     lcgeom.REG.clear(); g=lcE.clean(lcE.letter_s_ell(q)); prims=list(lcgeom.REG)
     return [[tuple(sg) for sg in segs] for segs in lcoutline.contours(g,prims)]
-DOT_GAP=True        # the i's and j's dots sit the same distance above the x-height in every series, Series E's
-                    # (39.0 units), rather than with their tops on the ascender line: with the top fixed, the dot's
-                    # size following the stroke left a gap of 97 units in Series A against 22 in E(M) and 27 in F
-                    # (user: too high in the narrow series, too low in the wide).  E(M) keeps the 1966 drawing's.
-                    # False: the tops on the ascender line, as before
 def dot_gap():
-    """the dots' gap above the x-height (units) for the series being built, or None (tops kept)"""
-    if not DOT_GAP: return None
-    d=lcE.dims()['i']; top=(d['dy']+d['dr'])*SQ                  # E(M)'s dot top
-    return top-2*d['dr']*SQ*stroke('E')/V_EM-X                   # Series E's dot, scaled by the stroke, top kept
+    """the dots' gap above the x-height (units; lcE.DOT_GAP), kept as the dots shrink with the stroke, or None
+    (their tops kept)"""
+    return lcE.DOT_GAP
 F_RAISE=True        # the f's round top overshoots the ascender line as the o's overshoots the x-height (E(M)'s o,
                     # 8.0 units), instead of stopping 2.7 short of it below the l's flat top (user: the f's hook
                     # should be higher).  The hook is raised whole, 10.8 units.  E(M) keeps the 1966 drawing's
@@ -151,7 +148,7 @@ def series(S,f=None,only=None):
     ey0=(V_EM-stroke(S))/2
     lcE.COMP=ey0/(1-V_EM/X)-ey0 if EXACT_H else 0.0  # (and its outer bands' strokes are compensated, lcE.outer_bands)
     lcE.FHOOK=F_HOOK.get(S,0.0); lcE.FRAISE=f_raise(S)
-    strokeop.DOT_GAP=dot_gap() if S!='EM' else None
+    strokeop.DOT_GAP=dot_gap()
     try: out=_series(S,f,only)
     finally: lcE.COND=0.0; lcE.COMP=0.0; lcE.FHOOK=0.0; lcE.FRAISE=0.0; lcE.C_REF=1-F_LC['C']; strokeop.DOT_GAP=None
     n=squareness(S)
