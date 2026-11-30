@@ -349,7 +349,16 @@ def dims():
         lighten(out[ch],ch in 'dq')
     if COND>0: condensed_ae(out,COND)
     if COMP>0 or FHOOK: outer_bands(out,COMP)
+    if DOT_GAP is not None:                        # the dots' bottoms DOT_GAP above the x-height (E(M) too)
+        for ch in 'ij': out[ch]['dy']=(X+DOT_GAP)/SQ+out[ch]['dr']
+    if FRAISE:                                     # the f's hook raised whole (its stem lengthened): f is mirrored
+        for k in ('hB','hyl','hyr','icy','ty'): out['f'][k]-=FRAISE/SQ      # about y = X/2, so down here is up there
     return out
+DOT_GAP=62.9   # the i's and j's dots: their bottoms this far above the x-height (units), in every series and E(M):
+               # FHWA Series E Modified 2000's i at equal cap height (its x-height 503.6 there; B 111, C 97, D 85,
+               # E 75, F 68).  The 1966 sheet's E(M) dot sat 21.6 above (dy 7.094, top 684.6); a gap of Series E's
+               # 39 still read low (user, from a review).  None: the 1966 placement
+FRAISE=0.0     # the f's hook raised by this much (units; lccondense.F_RAISE sets it)
 COMP=0.0       # extra vertical erosion (units) of the series being built in the ascender and descender bands; lccondense
 def outer_bands(d,delta):
     """the horizontal strokes above the x-height and below the baseline (the f's top, the g's and j's tails) made

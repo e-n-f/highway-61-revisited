@@ -101,7 +101,7 @@ The punctuation is derived from each font's own letters, so it follows the serie
 | comma | the y's tail |
 | apostrophe, closing single quote | the comma, raised to the cap line |
 | opening single quote | the comma turned 180° |
-| exclamation point | the i turned upside down |
+| exclamation point | the i turned upside down, its stem running to the cap line |
 | double quotes | two single quotes, half a stroke apart |
 | hyphen | the H's crossbar |
 | dollar sign | the lower-case s (symmetric, as the capital S is not), as it is, raised to be centred on the I, with a stub of its stroke above and below running to the cap line and the baseline and none through the middle, so its counters stay open, as in FHWA's (`work/dollar.py`); spaced with the S's side bearings |
@@ -140,16 +140,16 @@ out the same weight as stems and bars.
 
 | Series | Capital stroke (1961 table) | Lower-case stroke T | Capitals' width factor | Lower-case width factor |
 |---|---|---|---|---|
-| A | 64.69 | 64.69 | 0.450 | 0.521 |
-| B | 86.25 | 86.25 | 0.475 | 0.55 |
+| A | 64.69 | 61.07 | 0.450 | 0.521 |
+| B | 86.25 | 81.42 | 0.475 | 0.55 |
 | C | 97.03 | 97.03 | 0.65 | 0.82 |
 | D | 107.81 | 107.81 | 0.825 | 0.919 |
-| E | 118.59 | 118.59 | 1 | 1 |
+| E | 118.59 | 106.73 | 1 | 1 |
 | E(M) | 138 (one-fifth of 690) | 134.8 | — | 1 (as constructed) |
 | F | 129.38 | 129.38 | 1.175 | 1.124 |
 
 - **Series A** was dropped in 1966 and never had a lower case or an FHWA digital font. Its lower case follows the
-  same rule: the capitals' stroke 64.69, and a width factor keeping Series B's ratio of lower-case to capital factor.
+  same rule: B's fraction of the capitals' stroke 64.69, and a width factor keeping Series B's ratio of lower-case to capital factor.
   Its punctuation and space are spaced as Series B's, with every side bearing scaled by 0.766 and the space by 0.814:
   across B to F the capitals' mean side bearing is linear in the stroke, and that is its value at Series A's stroke.
   Letters and figures follow the spacing tables like the other series (below).
@@ -165,7 +165,7 @@ out the same weight as stems and bars.
   stroke, X the x-height), up to 39% heavier than the stems in Series A (the z's bars against the Z's). The strokes
   above the x-height and below the baseline, which are not stretched, are thickened in the construction to match
   (`lcE.outer_bands`).
-- **Even strokes, the capitals' weight.** Every lower-case stroke comes out the series' capital stroke: stems, bars,
+- **Even strokes, the capitals' weight.** Every lower-case stroke comes out the series' lower-case stroke T, the capital stroke (lighter in A, B and E, below): stems, bars,
   bowls, arches and diagonals alike (the z's diagonal had been 0.72 of the stem in Series A). E(M)'s lower case is
   drawn 3.2 units lighter than its capitals (134.8 against 138), and its strokes vary a little among themselves (l
   132, n 137.5); in the other series strokes within 0.9–1.15 of the E(M) stem are all brought to the capital
@@ -175,7 +175,25 @@ out the same weight as stems and bars.
   (`lcE.build(c, nocut=True)`), with a short stub beyond each cut. The whole letter is condensed, and each cut is then
   remade at its original angle through the mapped edge point. The diagonals of v w x y z change angle, as the
   capitals' diagonals do from series to series.
-- **Dots** of i and j scale with the stroke, with their tops kept on the ascender line.
+- **Dots** of i and j scale with the stroke, and sit the same distance above the x-height in every series, E(M)
+  included: 62.9 units, FHWA Series E Modified 2000's at equal cap height (`lcE.DOT_GAP`). With their tops kept on
+  the ascender line, as before, the gap had run from 97 units in Series A down to 22 in E(M): the dots looked too
+  high in the narrow series and too low in the wide ones. The wide series' dots now rise above the ascender line
+  (E(M)'s top 726), as FHWA's do above the cap line. This moves the E(M) dot from where the 1966 sheet draws it
+  (21.6 units above the x-height).
+- **Lighter lower case in Series A, B and E.** With the capitals' stroke, A, B and E's lower cases came out darker
+  against their capitals (ink per advance, a–z against A–Z: 1.40, 1.39 and 1.44) than C, D and F's (1.31–1.33), and
+  read heavy. Their lower-case stroke is a fraction of the capitals' (`lccondense.LC_LIGHT`, solved by
+  `work/lccolor.py`): B 0.944 and E 0.900, which bring them to 1.32; A takes B's. Series E's lower case is
+  therefore no longer just the E(M) lower case lightened as the E(M) capitals were darkened, but lighter still; its
+  s keeps its spine's angle and proportion.
+- **The s follows its capital S in the condensed series.** Its width over the o's moves from Series E's as the
+  capital S's width over the O's does (A 5.4%, B 5.1%, C and D about 2% narrower, `lccondense.S_NARROW`). Its spine
+  is steepened half way towards the capital S's angle (A 44° → 50°, B 41° → 48°, C 30° → 37°, D 30° → 31.5°); the
+  whole way made a zigzag of it. The spine keeps its thickness (`S_SPINE`, `S_THIN`).
+- **The f's top overshoots the ascender line** as the o's overshoots the x-height (8 units), instead of stopping
+  2.7 units short of it below the l's flat top: its hook is raised whole by 10.8 units (`lccondense.F_RAISE`). E(M)
+  keeps the 1966 drawing's.
 - **The e's bar and the a's bowl top** get heavier with condensation (`lcE.condensed_ae`). In E(M) they are
   lighter than the top and bottom strokes, as drawn in 1966. Two early-1960s Series C signs on the Oregon Expressway
   in Palo Alto (Bayshore Fwy, Business District) have them as heavy as the other strokes. The extra weight goes into
@@ -194,10 +212,20 @@ out the same weight as stems and bars.
   least-squares proportion of the loop height over the four sizes. (The 1983 table is the 15-inch column in
   millimetres, but labelled for a 375 mm loop height rather than 381 mm, so its spaces are 1.6% too wide.) It is
   for E(M), whose lower case follows it as it stands. The other series get it
-  scaled by their lower-case stroke over E(M)'s and then tightened uniformly (`spacing.LC_TIGHT`, 0.47–0.77) so
+  scaled by their lower-case stroke over E(M)'s and then tightened (`spacing.LC_TIGHT`, 0.68–0.83) so
   that each lower-case alphabet (the sum of the a–z advances) is as wide as the FHWA 2000 font's, as the
-  lower-case widths are; set in text, a line of lower case runs the same length as in the official font, so these
-  can stand in for it. Series A, with no FHWA font, takes Series B's factor. The spaces before a j are the
+  lower-case widths are. The tightening counts each letter's open sides as part of the space: a side's *allowance*
+  is half its mean depth, over the x-height band, from its extreme edge in to the ink (each depth at most 130 units;
+  v about 43 units a side, o 20, n and l 0). The table space plus the two allowances is what is scaled, and the
+  series' own allowances are then taken off again (`spacing.ALLOW_W`, `allowances`). Tightening the table spaces
+  alone had left the open letters (v w x y z, and the rounds) loose and straight-sided pairs tight, since the open
+  area beside a diagonal does not shrink with the spaces; E(M), not tightened, keeps the table exactly. The
+  allowances cannot see where two letters' openings fall (the r's lies under its arm, the v's beside its foot, but
+  both reach their edges at the x-height), so there is also a floor: no lower-case pair may come closer, ink to ink,
+  than the 1966 table brings any pair in E(M) (r–t), 0.33 of the n–n distance, as a fraction of the series' own n–n
+  distance (`spacing.CLEAR_FLOOR`). Series A, which has no FHWA font, keeps the a–z length it had with Series B's
+  factor (`lcwidth.A_TOTAL`); set in text, a line of lower case runs the same length as in the official font, so these
+  can stand in for it. The spaces before a j are the
   exception: the table measures them to the end of the j's tail, which does not shrink with the spaces, so for the
   j the scaled quantity is E(M)'s gap to the j's stem instead (descenders keep at least the scaled space).
 
@@ -250,10 +278,11 @@ E(M)'s.
 Requirements: Python 3.10 or later (tested with 3.13) and
 
 ```
-pip install fonttools shapely numpy scipy pillow opencv-python-headless
+pip install fonttools shapely numpy scipy pillow opencv-python-headless scikit-image
 ```
 
-These versions were used: fontTools 4.67, shapely 2.2, numpy 2.5, scipy 1.18, Pillow 12.3, OpenCV 5.0. The
+These versions were used: fontTools 4.67, shapely 2.2, numpy 2.5, scipy 1.18, Pillow 12.3, OpenCV 5.0 (scikit-image
+only for the scan scripts, `lcscan.py` and those that use it, such as `lcverify.py`). The
 specimens use the DejaVu Sans font for their labels (`/usr/share/fonts/truetype/dejavu/`).
 
 All scripts run from `highway61/work/`.  The fonts are written to `otf/` and `ttf/`, the headline specimens to
@@ -303,6 +332,7 @@ Refitting and retuning, only when changing the designs:
 ```
 python3 lcfitall.py nhm      # refit the named lower-case letters to the 1966 scans (rewrites lc1966/fit.json)
 python3 lcwidth.py B         # solve a series' lower-case width factor; copy the result into lccondense.F_LC
+python3 lccolor.py B         # a series' lower-case stroke against its capitals; copy into lccondense.LC_LIGHT
 python3 lcspace.py B         # then its lower-case spacing factor; copy the result into spacing.LC_TIGHT
 python3 lcmatch.py B         # the Matched version's two factors for a series (rewrites its entry in matched.json)
 ```
