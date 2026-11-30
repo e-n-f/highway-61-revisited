@@ -756,6 +756,46 @@ ends keep their angles.
   unit along it), advances within 3 units; E's u notch 60.3 -> 52.9.  E(M) unchanged.  Matched and Main totals
   within 0.06% of before (factors not re-solved).  VERSION 1.014.
 
+### Review feedback: dots, s, spacing, f, weight (2026-11-30)
+A typographer's review (relayed by the user, from memory): the i/j dots too high in the narrow series and too low in
+the wide; the s's diagonal should be steeper in the narrow series (and the letter narrower?); u v w x y z spaced too
+loosely in Series E (and others?), other letters too tightly; the f's hook should be higher; Series B (and others?)
+too heavy.  Capitals, figures, the E(M) lower case and E(M)'s spacing are unchanged (E(M)'s fonts differ only in the
+timestamp and version).  VERSION 1.019.
+- Dots: `lccondense.DOT_GAP` -> `strokeop.DOT_GAP`: the dot's bottom 39.0 units above the x-height (Series E's gap) in
+  A-F, instead of its top on the ascender line.  Gaps were A 97 B 74 C 62 D 51 E 39 F 27 (E(M) 22, kept).  Dot tops
+  now A 622 B 645 C 661 D 673 E 685 F 696.
+- s: `lccondense.S_NARROW` (new; scales the s's width factor) with S_SPINE and S_THIN re-solved (scratch solver,
+  least squares on angle, thickness, width; measured as the spine's slope between 0.44 and 0.56 of the height and
+  its horizontal width across the middle times sin(angle)).  Width: s/o moves from E's as the capitals' S/O does (A
+  0.924 B 0.932 C 0.950 D 0.953 E 0.960).  Angle: half way to the capital S's angle + 2.5 (E's s minus S): A 44.1 ->
+  50.4, B 40.8 -> 48.2, C 30.4 -> 37.2, D 30.3 -> 31.6.  The whole way (A 56.7, B 55.6, C 44) was tried: the spine's
+  straight part grew long and the s read as a zigzag, and C's broke.  E and F unchanged (F's capital S/O, 0.892,
+  would have narrowed it 7%; not asked for).
+- Spacing: optical allowances (`spacing.ALLOW_W` 0.5, `ALLOW_D` 130, `allowances`, `allow_em`).  Per letter side:
+  0.5 x the mean depth over 48 levels of the x-height band from the extreme edge to the ink, capped at 130 (the j's
+  left from its stem).  Target space = r (table + E(M) allowances) - series allowances; E(M) exact.  E(M)'s
+  capitals' allowances are Series E's (vgeom), its lower case lcE's.  Effect at r = LC_TIGHT: diagonal and round
+  pairs tighter, stem pairs looser, at the same a-z totals.  LC_TIGHT re-solved (lcspace.py): B 0.714 C 0.690 D 0.773
+  E 0.584 F 0.826 (were 0.572 0.587 0.691 0.473 0.765).  The FHWA fonts were extracted again for this (fhwa2otf.py
+  from the publication, pdftops).  spacingcheck max |.| <= 1.0 in every font.
+- f: `lccondense.F_RAISE` / `lcE.FRAISE`: the hook's vertical parameters (hB hyl hyr icy ty) moved up 10.8 units, so
+  its top is at 698.1 (ascender 690 + the o's overshoot 8.1) instead of 687.3, which was below the l's flat top (689-
+  695).  The first reading, the hook's tip ending higher, was not taken up: the tip already sits higher in the narrow
+  series (A 632, E 586), and a later cut (CUT_BACK) does not raise it.  E(M) keeps 687.3.
+- Weight: `lccondense.LC_LIGHT` A, B 0.944 (lower-case stroke A 61.07, B 81.42).  Colour = a-z ink / (a-z advances x
+  X) over A-Z ink / (A-Z advances x cap height): A 1.400 B 1.391 C 1.330 D 1.326 E 1.444 E(M) 1.154 F 1.314 before;
+  `lccolor.py B` solves B to C/D/F's mean 1.323 (B now 1.321, A 1.355).  F_LC kept (re-solving it to FHWA's widths
+  would have widened every other letter to make up the s); the spacing takes up what the letters lose.  FHWA's own
+  fonts show the same pattern (B 1.347, E 1.399 against C-F 1.29-1.32); our lower-case strokes equal FHWA's lower-case
+  to capital ratio.  Series E (1.444, from its tight spacing) is not lightened: the same rule would make its stroke
+  about 8% lighter, giving up its E(M)-derived weight.  Offered to the user as an option.
+- `strokeop.deepen_notches`: a notch already exactly the wanted depth could measure a hair short and be redone
+  without end (RecursionError at B's lighter stroke); compared with a 1e-6 tolerance.
+- Not re-solved: the Matched version's factors (matched.json), and the per-series tunings made at the old A and B
+  strokes (S_HBAR, F_HOOK, NOTCH, PLAIN_R, CUT_BACK).  strokecheck: no INVALID; the same "short" segment notes as
+  before.
+
 ### Next steps
 0. Lower case: harmonise shared dimensions (stem, overshoot, bowl family a/b/d/g/p/q), improve t, f, s; the user
    reviewed the first full set; their notches/joins list (a f h n r s t u) is fixed (2026-10-16).

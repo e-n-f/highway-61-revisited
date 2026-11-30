@@ -19,9 +19,12 @@ D_EM=(690/5-A['E'])/2                  # E(M) <-> E stroke offset
 T_CORE=45.0                            # offset to the thin core (leaves about 45 units of every stroke)
 LC_CAPS=True                           # the lower-case stroke is the capitals' (False: E(M)'s lower case's relation
                                        # to its capitals, 134.8 to 138, kept: 3.2 units lighter in every series)
+LC_LIGHT={'A':0.944,'B':0.944}   # the lower-case stroke this fraction of the capitals': A and B's lower cases came out
+                    # darker against their capitals than C, D and F's and read heavy (user, from a review); lighter until
+                    # as dark against them as those (lccolor.py: B; A takes B's)
 def stroke(S):
     if S=='EM': return V_EM                 # E(M)'s lower case as drawn (only the Matched version widens it)
-    return A[S] if LC_CAPS else V_EM-2*D_EM+(A[S]-A['E'])
+    return (A[S] if LC_CAPS else V_EM-2*D_EM+(A[S]-A['E']))*LC_LIGHT.get(S,1.0)
 def pair(c):
     """(cut letter, its ellipses, uncut letter, its ellipses).  Straight-line letters: the uncut letter has its
     slanted stem top (k) squared off"""
@@ -68,15 +71,26 @@ def _tidy(geom):
         return ps[0] if len(ps)==1 else MultiPolygon(ps)
     g=geom.buffer(-TIDY,**k).buffer(TIDY,**k)
     return keep(g)
-S_SPINE={'A':-31.7,'B':-34.3,'C':-14.9,'D':-12.3,'E':-8.9,'F':-4.5}
+S_SPINE={'A':-36.1,'B':-44.5,'C':-50.4,'D':-20.3,'E':-8.9,'F':-4.5}
                                 # the s spine's tangent points moved towards the lobes' extremes (units).  Its
                                 # thickness across the middle as before the horizontals were made exact (EXACT_H;
                                 # the s's stronger vertical erosion thinned the slanted spine), as a fraction of the
                                 # stroke: A 0.95 B 0.90 C-F 0.85-0.86 (A 61.4 B 77.7 C 82.4 D 91.9 E 101.1 F 111.1
                                 # units with the capitals' stroke, LC_CAPS)
-S_THIN={'A':4.3,'B':3.8}   # the s spine's edge arcs shortened by this much (units), to keep its thickness when
+S_THIN={'A':8.5,'B':9.7,'C':6.3,'D':0.5}   # the s spine's edge arcs shortened by this much (units), to keep its thickness when
                     # S_SPINE steepens it: A and B 5 degrees steeper than before (user; A 39 -> 44, B 34 -> 39 degrees)
-                    # at the same thickness (A 65.7, B 81.6 units)
+                    # at the same thickness (A 65.7, B 81.6 units).  Re-solved with S_NARROW, below (before it: S_SPINE
+                    # A -31.7 B -34.3 C -14.9 D -12.3, S_THIN A 4.3 B 3.8)
+S_NARROW={'A':0.924,'B':0.926,'C':0.966,'D':0.968}
+                    # The s in the condensed series follows its capital (user, from a review: its diagonal steeper in
+                    # the narrow series, and the letter narrower).  Width: the s's width over the o's moves from Series
+                    # E's as the capital S's over the O's does (S/O: A 0.924 B 0.932 C 0.950 D 0.953 E 0.960), A 5.4%
+                    # B 5.1% C 2.4% D 2.2% narrower (S_NARROW scales the s's width factor).  Spine: half way from where
+                    # it was to the capital S's angle plus Series E's s-over-S difference (+2.5 degrees): A 44 -> 50,
+                    # B 41 -> 48, C 30 -> 37, D 30.3 -> 31.5 degrees (the whole way, A 57 and B 56, made a zigzag of
+                    # the spine).  S_SPINE (tangent points), S_THIN (edge arcs) and S_NARROW were solved together for
+                    # those angles and widths at the spine thickness of before (A and B times their lighter stroke,
+                    # LC_LIGHT), measured across the middle.  E and F unchanged
 S_HBAR={'A':12.9,'B':13.4,'C':8.0,'D':4.1}   # the s's counters (UM, LM) this much shorter (units): its top and bottom strokes, drawn lighter
                     # than its sides in E(M) and stretched, came out light in the narrow series
 def _s_direct(f,gx,ey,k,S=None):
@@ -103,6 +117,24 @@ def _s_direct(f,gx,ey,k,S=None):
         q[pre+'x'],q[pre+'y']=mm; q[pre+'ref']=tuple(mm-n*30.0)      # a point on the ink side of the cut
     lcgeom.REG.clear(); g=lcE.clean(lcE.letter_s_ell(q)); prims=list(lcgeom.REG)
     return [[tuple(sg) for sg in segs] for segs in lcoutline.contours(g,prims)]
+DOT_GAP=True        # the i's and j's dots sit the same distance above the x-height in every series, Series E's
+                    # (39.0 units), rather than with their tops on the ascender line: with the top fixed, the dot's
+                    # size following the stroke left a gap of 97 units in Series A against 22 in E(M) and 27 in F
+                    # (user: too high in the narrow series, too low in the wide).  E(M) keeps the 1966 drawing's.
+                    # False: the tops on the ascender line, as before
+def dot_gap():
+    """the dots' gap above the x-height (units) for the series being built, or None (tops kept)"""
+    if not DOT_GAP: return None
+    d=lcE.dims()['i']; top=(d['dy']+d['dr'])*SQ                  # E(M)'s dot top
+    return top-2*d['dr']*SQ*stroke('E')/V_EM-X                   # Series E's dot, scaled by the stroke, top kept
+F_RAISE=True        # the f's round top overshoots the ascender line as the o's overshoots the x-height (E(M)'s o,
+                    # 8.0 units), instead of stopping 2.7 short of it below the l's flat top (user: the f's hook
+                    # should be higher).  The hook is raised whole, 10.8 units.  E(M) keeps the 1966 drawing's
+def f_raise(S):
+    """how far the f's hook is raised in series S (units): to the ascender line (8 squares) plus the o's overshoot"""
+    if not F_RAISE or S=='EM': return 0.0
+    d=lcE.dims(); over=d['o']['OT']*SQ-X; top=X-d['f']['hB']*SQ
+    return 8*SQ+over-top
 def f_lc(S):
     """the lower-case width factor of series S in the version being built (variant.py)"""
     import variant
@@ -118,9 +150,10 @@ def series(S,f=None,only=None):
     lcE.COND=1-f                                    # the e's bar and the a's bowl top follow the condensation (lcE)
     ey0=(V_EM-stroke(S))/2
     lcE.COMP=ey0/(1-V_EM/X)-ey0 if EXACT_H else 0.0  # (and its outer bands' strokes are compensated, lcE.outer_bands)
-    lcE.FHOOK=F_HOOK.get(S,0.0)
+    lcE.FHOOK=F_HOOK.get(S,0.0); lcE.FRAISE=f_raise(S)
+    strokeop.DOT_GAP=dot_gap() if S!='EM' else None
     try: out=_series(S,f,only)
-    finally: lcE.COND=0.0; lcE.COMP=0.0; lcE.FHOOK=0.0; lcE.C_REF=1-F_LC['C']
+    finally: lcE.COND=0.0; lcE.COMP=0.0; lcE.FHOOK=0.0; lcE.FRAISE=0.0; lcE.C_REF=1-F_LC['C']; strokeop.DOT_GAP=None
     n=squareness(S)
     ey=(V_EM-stroke(S))/2; ey=ey/(1-V_EM/X) if EXACT_H else ey; k=(X+2*ey)/X
     bands=[(-1e9,0.0,1.0,-ey),(0.0,X,k,-ey),(X,1e9,1.0,ey)]           # condense2's vertical map
@@ -183,7 +216,7 @@ def _series(S,f,only):
         if only and c not in only: continue
         if c=='s':                                      # built from its mapped construction
             es=ey if EXACT_H else ey/(1-V_EM/X)
-            out[c]=_s_direct(f,gx,es,(X+2*es)/X,S); continue
+            out[c]=_s_direct(f*S_NARROW.get(S,1.0),(T-V_EM*f*S_NARROW.get(S,1.0))/2,es,(X+2*es)/X,S); continue
         if c not in lcE.dims() and c!='k':              # straight-line letters without cuts: condensed directly
             out[c]=strokeop.condense2(strokeop.from_lc(g,prims),f,gx,ey,X,dot_scale=T/V_EM,V=(V_EM if S=="EM" else None),proportional=PROP.get(S)); continue
         gc,pc,gu,pu=pair(c)

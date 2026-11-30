@@ -349,7 +349,10 @@ def dims():
         lighten(out[ch],ch in 'dq')
     if COND>0: condensed_ae(out,COND)
     if COMP>0 or FHOOK: outer_bands(out,COMP)
+    if FRAISE:                                     # the f's hook raised whole (its stem lengthened): f is mirrored
+        for k in ('hB','hyl','hyr','icy','ty'): out['f'][k]-=FRAISE/SQ      # about y = X/2, so down here is up there
     return out
+FRAISE=0.0     # the f's hook raised by this much (units; lccondense.F_RAISE sets it)
 COMP=0.0       # extra vertical erosion (units) of the series being built in the ascender and descender bands; lccondense
 def outer_bands(d,delta):
     """the horizontal strokes above the x-height and below the baseline (the f's top, the g's and j's tails) made

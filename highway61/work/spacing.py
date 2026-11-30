@@ -20,7 +20,7 @@ def classes():
 # Lower-case spaces relative to the E(M) table scaled by lower-case stroke, solved by lcspace.py so that each
 # series' a-z advances add up to the FHWA 2000 font's (as the lower-case widths are, lcwidth.py).  E(M) is the
 # table itself; Series A (no FHWA font) takes Series B's factor.
-LC_TIGHT={'B':0.572,'C':0.587,'D':0.691,'E':0.473,'F':0.765}
+LC_TIGHT={'B':0.714,'C':0.690,'D':0.773,'E':0.584,'F':0.826}
 def lc_scale(S):
     """lower-case table scale for series S: E(M) 1, others their lower-case stroke over E(M)'s times LC_TIGHT"""
     import lccondense, variant
@@ -36,6 +36,43 @@ def jov_em():
         from shapely.geometry import box
         g,_=lcE.series()['j']; _JOV_EM.append((g&box(-1e4,50,1e4,1e4)).bounds[0]-g.bounds[0])
     return _JOV_EM[0]
+# Optical allowance.  The table spaces are between extreme edges; beside a diagonal or a round the letter's own open
+# area adds to the space the eye sees, and that area does not shrink when the spaces are tightened, so tightening the
+# table uniformly (LC_TIGHT) left v w x y z (and rounds) loose and straight-sided pairs tight (user, from a review).
+# Each side of a letter gets an allowance: ALLOW_W times its mean depth, over the x-height band, from its extreme edge
+# to the ink (each depth at most ALLOW_D).  The space seen is the table space plus the two allowances; that is what
+# is scaled (by the lower-case scale), and the series' own allowances are then taken off again:
+#     space = r (table + allowances in E(M)) - allowances in the series
+# E(M) (r = 1) keeps the table exactly.  ALLOW_W = 0: the table scaled uniformly, as before.
+ALLOW_W=0.5
+ALLOW_D=130.0
+def allowances(poly,chars,X=517.5,n=48):
+    """{char: (left allowance, right allowance)} (units) for the glyphs poly(char).  For the j the left side is measured
+    from its stem (the tail is below the band; its spaces are measured to the stem, targets())"""
+    from shapely.geometry import LineString
+    out={}
+    for ch in chars:
+        g=poly(ch); x0,_,x1,_=g.bounds
+        if ch=='j':
+            from shapely.geometry import box
+            x0=(g&box(-1e4,1,1e4,X-1)).bounds[0]
+        L=[];R=[]
+        for y in np.linspace(0,X,n+2)[1:-1]:
+            s=g&LineString([(x0-10,y),(x1+10,y)])
+            if s.is_empty: L.append(ALLOW_D); R.append(ALLOW_D); continue
+            a,_,b,_=s.bounds; L.append(min(a-x0,ALLOW_D)); R.append(min(x1-b,ALLOW_D))
+        out[ch]=(ALLOW_W*float(np.mean(L)),ALLOW_W*float(np.mean(R)))
+    return out
+_ALLOW_EM={}
+def allow_em():
+    """E(M)'s allowances: its lower case as constructed (lcE), its capitals Series E's (vgeom), which E(M)'s offset
+    leaves nearly the same"""
+    if not _ALLOW_EM:
+        import lcE, vgeom, string
+        lc=lcE.series(); caps=vgeom.series('E')
+        _ALLOW_EM.update(allowances(lambda ch: lc[ch][0] if ch in lc else caps[ch],
+                                    string.ascii_lowercase+string.ascii_uppercase))
+    return _ALLOW_EM
 def geometry(poly,chars):
     """what the j column's spaces need from a font's glyphs (poly(char) -> shapely geometry): how far its j's tail
     reaches left of the stem, and for each character with a descender, how far that stops short of its right edge"""
@@ -44,7 +81,8 @@ def geometry(poly,chars):
     for ch in chars:
         g=poly(ch); lo=g&box(-1e4,-1e4,1e4,-20)
         if not lo.is_empty: desc[ch]=g.bounds[2]-lo.bounds[2]
-    return {'jov':jov,'desc':desc}
+    import string
+    return {'jov':jov,'desc':desc,'allow':allowances(poly,[c for c in chars if c in string.ascii_letters]) if ALLOW_W else None}
 def targets(S,lc=None,geo=None):
     """{(preceding char, following class name): space in font units}; lc overrides the lower-case scale.  geo
     (geometry()): the j column is spaced by E(M)'s stem-to-stem gap, scaled.  The table gives the space to the j's
@@ -57,13 +95,17 @@ def targets(S,lc=None,geo=None):
     for a,codes in sc.NCODES.items():
         for g,cls in enumerate(num_f): out[(a,cls)]=sc.FACTOR[codes[g]]*st
     r=lc_scale(S) if lc is None else lc
+    al=geo.get('allow') if geo is not None and S!='EM' else None
+    ae=allow_em() if al else None
+    def allow(A,a,cls): return A[a][1]+np.mean([A[ch][0] for ch in cls])
     for row,vals in zip(sc.LCROWS,sc.LCRATIO):
         for cls,v in zip(lc_f,vals):
             for a in row:
-                t=v*sc.XH*r
+                oe,os_=(allow(ae,a,cls),allow(al,a,cls)) if al else (0.0,0.0)
+                t=(v*sc.XH+oe)*r-os_
                 if cls=='j' and geo is not None:
-                    t2=(v*sc.XH+jov_em())*r-geo['jov']
-                    if a in geo['desc']: t2=max(t2,t-geo['desc'][a])
+                    t2=(v*sc.XH+jov_em()+oe)*r-geo['jov']-os_
+                    if a in geo['desc']: t2=max(t2,v*sc.XH*r-geo['desc'][a])
                     t=t2
                 out[(a,cls)]=t
     return out
