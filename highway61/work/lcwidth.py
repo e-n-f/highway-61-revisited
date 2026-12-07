@@ -9,7 +9,10 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.boundsPen import BoundsPen
 import lccondense, strokeop
 W=os.path.dirname(os.path.abspath(__file__))
+A_TOTAL=6831/690   # Series A (no FHWA font): its a-z as long as it came with Series B's spacing factor before the
+                   # optical allowances (spacing.ALLOW_W), which tighten its narrow letters further than B's
 def target(S):
+    if S=='A': return A_TOTAL
     f=TTFont(os.path.join(W,'..','fhwa2000','Series%s2000-Normal.otf'%S)); g=f.getGlyphSet(); cm=f.getBestCmap()
     p=BoundsPen(g); g['H'].draw(p)
     return sum(g[cm[ord(c)]].width for c in string.ascii_lowercase)/p.bounds[3]

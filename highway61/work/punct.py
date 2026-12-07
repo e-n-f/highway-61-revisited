@@ -3,7 +3,7 @@
   comma        the y's tail below the baseline, raised so its top is level with the period's top
   quoteright / quotesingle   the comma raised so its top is on the cap line
   quoteleft    the comma turned through 180 degrees, its top on the cap line
-  exclam       the i turned upside down, its dot on the baseline
+  exclam       the i turned upside down, its dot on the baseline, its stem running to the cap line
   quotedblright / quotedbl, quotedblleft   two of those, a stroke apart
   hyphen       the H's crossbar between the stems, at the crossbar's height
   slash        (slash(), not from a letter) as drawn in the fractions of the 1958 Interstate signing manual
@@ -59,6 +59,8 @@ def make(poly):
     # exclamation point: the i turned upside down, its dot on the baseline
     gi=poly('i'); ex=affinity.rotate(gi,180,origin=gi.centroid); ex=affinity.translate(ex,0,-ex.bounds[1])
     dot=min(getattr(ex,'geoms',[ex]),key=lambda p:p.bounds[1]); x0,y0,x1,y1=dot.bounds
+    st=max(getattr(ex,'geoms',[ex]),key=lambda p:p.bounds[3]).bounds     # the stem (a rectangle), run to the cap line
+    ex=dot|box(st[0],st[1],st[2],CAP)                                      # as FHWA's (the dot's gap is the i's)
     out['exclam']=_segs(ex,[((x0+x1)/2,(y0+y1)/2,(x1-x0)/2,(y1-y0)/2)])
     w=apo.bounds[2]-apo.bounds[0]; xl,xr,yb,yt=_crossbar(poly('H')); T=yt-yb
     gap=w+0.5*T                                            # side by side, half a stroke apart

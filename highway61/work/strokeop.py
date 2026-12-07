@@ -596,7 +596,7 @@ def deepen_notches(c,X,low,high):
         if abs(p1[0]-p0[0])>0.05*max(abs(p1[1]-p0[1]),1e-9): continue
         for base,sgn,want in ((0.0,1,low),(X,-1,high)):
             for end,(pa,pb) in ((1,(p0,p1)),(0,(p1,p0))):   # pa on the line, pb the joint with the arc
-                if abs(pa[1]-base)>0.5 or (pb[1]-base)*sgn<=0 or (pb[1]-base)*sgn>=want: continue
+                if abs(pa[1]-base)>0.5 or (pb[1]-base)*sgn<=0 or (pb[1]-base)*sgn>=want-1e-6: continue   # (already that deep, to rounding)
                 j=(i+1)%n if end==1 else (i-1)%n
                 Q=np.array([pa[0],base+sgn*want])
                 ax=-np.pi/2 if sgn>0 else np.pi/2   # the bowl's bottom point (baseline notches) or top (x-height)
@@ -629,6 +629,7 @@ def deepen_notches(c,X,low,high):
                         else: out.append(sg_)
                     return deepen_notches(out,X,low,high)
     return c
+DOT_GAP=None    # the i's and j's dots' gap above the x-height (units), when set (lcE.DOT_GAP, via lccondense); None: top kept
 def condense2(contours,f,gx,ey,X,mitre=None,dot_scale=None,proportional=None,plain=(),V=None):
     """narrow by f with no thin core: scale x by f, offset horizontally by gx (vertical strokes back to weight),
     stretch y so that, after the vertical offset by -ey (horizontal strokes to weight), the baseline and x-height are
@@ -674,7 +675,7 @@ def condense2(contours,f,gx,ey,X,mitre=None,dot_scale=None,proportional=None,pla
     for cx,cy,a,sg in dots:
         # dots scale with the stroke (dot_scale = series stroke / source stroke) and keep their top where it was
         r=a*dot_scale if dot_scale else a+(gx-ey)/2
-        yc=cy+a-r
+        yc=cy+a-r if DOT_GAP is None else X+DOT_GAP+r     # (DOT_GAP: its bottom that far above the x-height instead)
         p=np.array([cx*f+r,yc]); out.append([('E',p,p,(cx*f,yc,r,r),0.0,2*np.pi*sg)])
     return out
 # ---------------------------------------------------------------------------------------------------- squarer arcs
